@@ -1,106 +1,74 @@
 
-import { useState, useEffect } from "react";
-import Header from "./components/Header";
-import TodoForm from "./components/TodoForm";
-import TodoList from "./components/TodoList";
+import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
+
+import Home from "./pages/Home";
+import Tasks from "./pages/Tasks";
+import About from "./pages/About";
 import "./App.css";
 
 function App() {
-  
-  const [todos, setTodos] = useState(() => {
-  const savedTodos = localStorage.getItem("myTodos");
-  return savedTodos ? JSON.parse(savedTodos) : [];
-});
-
-const [filter, setFilter] = useState("all");
-
-useEffect(() => {
-  localStorage.setItem("myTodos", JSON.stringify(todos));
-}, [todos]);
-  
-
-  const addTodo = (text) => {
-    setTodos((prev) => [
-      ...prev,
-      { id: Date.now(), text, completed: false }
-    ]);
-  };
-
-  const toggleTodo = (id) => {
-    setTodos((prev) =>
-      prev.map((todo) =>
-        todo.id === id
-          ? { ...todo, completed: !todo.completed }
-          : todo
-      )
-    );
-  };
-  
-
-  const deleteTodo = (id) => {
-    setTodos((prev) => prev.filter((todo) => todo.id !== id));
-  };
-
-  const filteredTodos = todos.filter((todo) => {
-    if (filter === "active") return !todo.completed;
-    if (filter === "completed") return todo.completed;
-    return true;
-  });
-  const totalTasks = todos.length;
-
-const completedTasks = todos.filter(
-  (todo) => todo.completed
-).length;
-
-const activeTasks = totalTasks - completedTasks;
-
   return (
-    <div className="app">
-      <Header />
+    <BrowserRouter>
+      <div className="tf-layout">
 
-      <main className="todo-container">
-        <div className="dashboard-stats">
-  <div className="stat-card">
-    <h3>{totalTasks}</h3>
-    <p>Total Tasks</p>
-  </div>
+        <aside className="tf-sidebar">
+          <div className="tf-brand">
+            <span className="tf-logo">✓</span>
+            <h2>TaskFlow</h2>
+          </div>
 
-  <div className="stat-card">
-    <h3>{activeTasks}</h3>
-    <p>Active Tasks</p>
-  </div>
+          <p className="tf-menu-label">WORKSPACE</p>
 
-  <div className="stat-card">
-    <h3>{completedTasks}</h3>
-    <p>Completed</p>
-  </div>
-</div>
-        <TodoForm onAddTodo={addTodo} />
+          <nav className="tf-navigation">
+            <NavLink to="/" end>
+              <span>⌂</span> Dashboard
+            </NavLink>
 
-        <div className="filters">
-          {["all", "active", "completed"].map((item) => (
-            <button
-              key={item}
-              className={filter === item ? "active-filter" : ""}
-              onClick={() => setFilter(item)}
-            >
-              {item.toUpperCase()}
-            </button>
-          ))}
-        </div>
+            <NavLink to="/tasks">
+              <span>▣</span> My Tasks
+            </NavLink>
 
-        <TodoList
-          todos={filteredTodos}
-          onToggle={toggleTodo}
-          onDelete={deleteTodo}
-        />
+            <NavLink to="/about">
+              <span>ⓘ</span> About
+            </NavLink>
+          </nav>
 
-        <p className="task-count">
-          Total Tasks: {todos.length} | Completed:{" "}
-          {todos.filter((todo) => todo.completed).length}
-        </p>
-      </main>
-    </div>
+          <div className="tf-sidebar-bottom">
+            <div className="tf-profile">
+              <div className="tf-avatar">V</div>
+              <div>
+                <strong>Varun</strong>
+                <small>Workspace Member</small>
+              </div>
+            </div>
+            <p>TaskFlow v2.0</p>
+          </div>
+        </aside>
+
+        <main className="tf-main">
+          <header className="tf-topbar">
+            <div>
+              <span className="tf-online-dot"></span>
+              Your productivity workspace
+            </div>
+            <span className="tf-date">
+              ✦ Stay productive
+            </span>
+          </header>
+
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/tasks" element={<Tasks />} />
+            <Route path="/about" element={<About />} />
+          </Routes>
+
+          <footer className="tf-footer">
+            Made with ♥ using React · © 2026 TaskFlow
+          </footer>
+        </main>
+
+      </div>
+    </BrowserRouter>
   );
 }
 
